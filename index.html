@@ -1,0 +1,189 @@
+<!-- Smart Parking Management System | HTML only | CSS = style.css | JS = script.js -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Parking</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="login-wrap">
+  <div class="login-card">
+    <div style="font-size:48px">🅿️</div>
+    <h2>Smart Parking<br>Management System</h2>
+    <p style="color:#64748b;font-size:13px;margin:6px 0 18px">Login to open Dashboard</p>
+    <label>Username</label>
+    <input id="loginUser" placeholder="Enter username" onkeydown="if(event.key==='Enter') doLogin()">
+    <label>Password</label>
+    <input id="loginPass" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter') doLogin()">
+    <button class="btn" onclick="doLogin()">Login → Dashboard</button>
+    <div id="loginMsg" class="alert"></div>
+    <p style="font-size:12px;color:#64748b;margin-top:12px">Forget username <a href="#" onclick="resetLogin();return false;" style="color:#f97316;font-weight:700">Reset admin</a></p>
+    <p id="resetHint" style="font-size:12px;color:#16a34a;margin-top:6px"></p>
+    
+  </div>
+</div>
+
+<div id="appWrap" style="display:none">
+
+<header>
+<div><h1 onclick="goHome()" title="Click to go to Dashboard" style="cursor:pointer">🅿️ Smart <span>Parking</span> Management System</h1></div>
+<div class="header-right"><div class="admin-switch-wrap"><span id="welcomeUser" onclick="toggleAdminSwitch(event)" title="Click to switch admin" style="font-size:13px;font-weight:700;cursor:pointer">👤 admin ▼</span><div id="adminSwitchBox" class="admin-switch-box" style="display:none"><div class="admin-switch-title">Switch Admin</div><div id="adminSwitchList"></div><div id="adminSwitchLogin" style="display:none"><label>Password for <b id="switchTargetName"></b></label><input id="switchPass" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter') doFastSwitch()"><button class="btn" onclick="doFastSwitch()">Switch</button><div id="switchMsg" class="alert"></div></div></div></div><div id="clock">Loading...</div><button class="dark-btn" id="darkBtn" onclick="toggleDarkMode()" title="Dark / Light Mode">🌙 Dark</button><button class="logout-btn" onclick="doLogout()">🚪 Logout</button></div>
+</header>
+<nav id="mainNav">
+<button class="active" onclick="showPage('dashboard',this)">📊 Dashboard</button>
+<button onclick="showPage('park',this)">🚗 Park Vehicle</button>
+<button onclick="showPage('exit',this)">🧾 Exit & Billing</button>
+<button onclick="showPage('slots',this)">🅿️ Live Slots</button>
+<button onclick="showPage('records',this)">📋 All Records</button>
+<button onclick="showPage('pricing',this)">💰 Pricing</button>
+<button onclick="showPage('reports',this)">📈 Reports</button>
+<button onclick="showPage('monthly',this)">🎫 Monthly Pass</button>
+<button onclick="showPage('bookings',this)">📅 Bookings</button>
+<button onclick="showPage('settings',this)">⚙️ Settings</button>
+
+</nav>
+<div class="container">
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="section active">
+<div id="lowAlert" style="display:none"></div>
+<div class="grid">
+<div class="card blue"><small>Total Slots</small><h2>50</h2><p>Parking Plaza Capacity</p></div>
+<div class="card green"><small>Available Slots</small><h2 id="statAvail">-</h2><p>Ready to park</p></div>
+<div class="card red"><small>Occupied Slots</small><h2 id="statOcc">-</h2><p>Currently parked</p></div>
+<div class="card orange"><small>Revenue Today</small><h2 id="statRev">Rs. 0</h2><p>From exited vehicles</p></div>
+<div class="card purple"><small>Parked Today</small><h2 id="statToday">-</h2><p>Total entries today</p></div>
+</div>
+<div class="card" style="margin-top:14px"><h2 class="title">📊 Today\'s Analytics</h2><div id="analyticsBox"></div><div id="hourChart" style="margin-top:12px"></div><p id="peakHourText" style="margin-top:10px;font-weight:700"></p></div>
+<div class="flex" style="margin-top:14px">
+<div class="card"><h2 class="title">Vehicles by Type</h2><div id="typeBars"></div></div>
+<div class="card"><h2 class="title">Recent Activity</h2><div id="recentList"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn2" onclick="addDemo()">+ Add Demo Data</button><button class="btn3" onclick="resetAll()">Reset All</button></div></div>
+</div>
+</div>
+
+<!-- PARK -->
+<div id="park" class="section">
+<div class="flex">
+<div class="card"><h2 class="title">🚗 Park New Vehicle</h2>
+<label>Owner Name</label><input id="owner" placeholder="e.g. XYZ">
+<label>Vehicle Number Plate</label><input id="plate" placeholder="e.g. LEA-123" oninput="checkPassHint()"><div id="passHint"></div>
+<label>Vehicle Type</label><select id="vtype" onchange="updateSlotReco();checkPassHint()"><option>Car</option><option>Bike</option><option>Truck</option><option>Bus</option><option>Electric Car</option><option>Emergency</option></select><div id="slotReco" style="margin-top:8px"></div>
+<label>Phone Number</label><input id="phone" placeholder="0300-1234567">
+<label>Slot Number (Auto)</label><input id="slotInput" readonly placeholder="Auto-assigned">
+<button class="btn" onclick="parkVehicle()">Park Vehicle → Generate Ticket</button>
+<div id="parkMsg" class="alert"></div>
+</div>
+<div class="card"><h2 class="title">🎟️ Your Ticket</h2><div id="ticketBox"><p style="color:#64748b">Park a vehicle to generate ticket here. Ticket includes Ticket ID, Slot No, Entry Time and Rate.</p></div><div style="margin-top:14px"><h3 style="font-size:15px;margin-bottom:8px">Rates</h3><p style="font-size:14px;line-height:1.8">Bike: Rs. 50 / hour<br>Car: Rs. 100 / hour<br>Truck: Rs. 200 / hour<br>Bus: Rs. 250 / hour<br>Electric Car: Rs. 120 / hour + Rs. 50 charging (only if charged)<br>Emergency: FREE - Priority Slot 1</p></div><div style="margin-top:12px;padding:10px;background:#625546;border-radius:9px;font-size:13px"><b>💡 Promo Codes:</b> STUDENT10 = 10% OFF • VIP20 = 20% OFF • NEW50 = Rs. 50 OFF — Apply on exit</div></div>
+</div>
+<div class="card" style="margin-top:14px"><h2 class="title">⏳ Waiting List — When slots are Full</h2><p style="font-size:13px;color:#64748b">When a parking slot becomes available, the first car in the queue will be given the "Park Now" option..</p><div class="flex"><div style="flex:1;min-width:200px"><label>Owner Name</label><input id="waitOwner" placeholder="e.g. XYZ"></div><div style="flex:1;min-width:200px"><label>Vehicle Plate</label><input id="waitPlate" placeholder="e.g. LEA-123"></div><div style="flex:1;min-width:150px"><label>Vehicle Type</label><select id="waitType"><option>Car</option><option>Bike</option><option>Truck</option><option>Bus</option><option>Electric Car</option></select></div><div style="flex:1;min-width:200px"><label>Phone</label><input id="waitPhone" placeholder="0300-1234567"></div></div><button class="btn" onclick="addToWaiting()">+ Join Waiting List</button><div id="waitMsg" class="alert"></div><div id="waitingList" style="margin-top:12px"></div></div>
+</div>
+
+<!-- EXIT -->
+<div id="exit" class="section">
+<div class="flex">
+<div class="card"><h2 class="title">🔍 Find Vehicle to Exit</h2><label>Search by Plate, Ticket ID or Phone (Lost Ticket?)</label><input id="searchExit" placeholder="e.g. LEA-123 or PKT-1001 or 0300-1234567"><button class="btn" onclick="searchExit()">Search Vehicle</button><div id="exitMsg" class="alert"></div><div style="margin-top:16px;border-top:1px dashed #e2e8f0;padding-top:12px"><label>🎁 Promo Code (Discount on Exit bill)</label><div style="display:flex;gap:8px"><input id="promoInput" placeholder="e.g. STUDENT10" style="flex:1"><button class="btn2" onclick="applyPromo()" style="white-space:nowrap">Apply</button></div><div id="promoMsg" class="alert"></div><p style="font-size:12px;color:#64748b;margin-top:8px">STUDENT10 = 10% OFF • VIP20 = 20% OFF • NEW50 = Rs. 50 OFF</p></div></div>
+<div class="card"><h2 class="title">🧾 Bill Details</h2><div id="billBox"><p style="color:#64748b">Search a parked vehicle to see its bill here.</p></div></div>
+</div>
+</div>
+
+<!-- SLOTS -->
+<div id="slots" class="section">
+<div class="card"><h2 class="title">🗺️ Visual Parking Map - 50 Slots</h2><p style="font-size:13px;color:#64748b">Green = Available • Red = Occupied • Yellow = Booked / Electric • Purple = VIP (21-23, Monthly Pass Only) • Blue = Emergency Slot 1 • Click a slot to see details or park there.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn2" onclick="setSlotFilter('All')">All (50)</button><button class="btn2" onclick="setSlotFilter('Available')">Available</button><button class="btn2" onclick="setSlotFilter('Occupied')">Occupied</button><button class="btn2" onclick="setSlotFilter('Booked')">Booked</button><button class="btn2" onclick="setSlotFilter('VIP')">VIP Only</button></div><div id="slotZoneInfo" style="margin-top:10px;font-size:13px;font-weight:700"></div><div id="waitingBanner" style="margin-top:10px"></div><div id="slotsGrid" class="slots"></div><div id="slotDetail" style="margin-top:14px"></div><div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#64748b"><span>🚑 1 = Emergency</span><span>🏍️ 2-20 = Bike</span><span>🚗 21-23 = VIP • 24-30 = Car</span><span>🚚 31-43 = Truck / Bus</span><span>⚡ 44-50 = Electric</span></div></div>
+</div>
+
+<!-- RECORDS -->
+<div id="records" class="section">
+<div class="card" style="margin-bottom:14px"><h2 class="title">🔎 Vehicle History — Plate se Search</h2><p style="font-size:13px;color:#64748b">Enter any vehicle's plate number to view its complete parking history, total visits, and total amount paid.</p><div style="display:flex;gap:8px;margin-top:10px"><input id="historyPlate" placeholder="e.g. LEA-123" style="flex:1" onkeydown="if(event.key==='Enter') searchHistory()"><button class="btn2" onclick="searchHistory()">Search History</button></div><div id="historyBox" style="margin-top:12px"></div></div>
+<div class="card"><h2 class="title">📋 All Vehicles & Records</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><input id="searchRec" placeholder="Search plate, owner, ticket..." oninput="renderRecords()" style="flex:1;min-width:200px"><select id="filterRec" onchange="renderRecords()" style="width:170px"><option value="All">All</option><option value="Parked">Parked</option><option value="Exited">Exited</option><option value="Car">Car</option><option value="Bike">Bike</option><option value="Truck">Truck</option><option value="Bus">Bus</option><option value="Electric Car">Electric Car</option><option value="Emergency">Emergency</option></select></div><div style="overflow:auto"><table><thead><tr><th>Ticket</th><th>Vehicle</th><th>Owner</th><th>Type</th><th>Slot</th><th>Entry</th><th>Exit</th><th>Status</th><th>Charges</th><th>Payment</th><th>Action</th></tr></thead><tbody id="recordsBody"></tbody></table></div></div>
+</div>
+
+<!-- PRICING -->
+<div id="pricing" class="section">
+<h2 class="title">💰 Pricing Plans</h2>
+<div class="price-grid">
+<div class="card price" onclick="selectPrice(this,'Bike','Rs. 50 / hr')"><div style="font-size:32px">🏍️</div><h3>Bike</h3><h3>Rs. 50 / hr</h3><p>Small slot<br>Safe parking<br>Example: 2 hrs = Rs. 100</p></div>
+<div class="card price" onclick="selectPrice(this,'Car','Rs. 100 / hr')"><div style="font-size:32px">🚗</div><h3>Car</h3><h3>Rs. 100 / hr</h3><p>Standard slot<br>CCTV covered<br>Example: 2 hrs = Rs. 200</p></div>
+<div class="card price" onclick="selectPrice(this,'Truck','Rs. 200 / hr')"><div style="font-size:32px">🚚</div><h3>Truck</h3><h3>Rs. 200 / hr</h3><p>Large slot<br>24/7 security<br>Example: 2 hrs = Rs. 400</p></div>
+<div class="card price" onclick="selectPrice(this,'Bus','Rs. 250 / hr')"><div style="font-size:32px">🚌</div><h3>Bus</h3><h3>Rs. 250 / hr</h3><p>Extra large slot<br>Example: 2 hrs = Rs. 500</p></div>
+<div class="card price" onclick="selectPrice(this,'Electric Car','Rs. 120 / hr')"><div style="font-size:32px">⚡</div><h3>Electric Car</h3><h3>Rs. 120 / hr</h3><p>+ Rs. 50 charging only if charged<br>Charging point<br>Example: 2 hrs = Rs. 240 / Rs. 290 with charging</p></div>
+<div class="card price" onclick="selectPrice(this,'Emergency','Free')"><div style="font-size:32px">🚑</div><h3>Emergency</h3><h3>Free</h3><p>Priority Slot 1<br>Ambulance / Fire<br>Example: Any time = Rs. 0</p></div>
+</div>
+</div>
+
+<!-- REPORTS -->
+<div id="reports" class="section">
+<div class="grid"><div class="card blue"><small>Total Revenue (All Time)</small><h2 id="repRev">Rs. 0</h2></div><div class="card green"><small>Total Vehicles</small><h2 id="repTotal">0</h2></div><div class="card orange"><small>Currently Parked</small><h2 id="repParked">0</h2></div><div class="card purple"><small>Most Parked Type</small><h2 id="repTop" style="font-size:22px">Car</h2></div></div>
+<div class="card" style="margin-top:14px"><h2 class="title">📊 Revenue Chart — Last 7 Days</h2><p style="font-size:13px;color:#64748b">Kis din kitna paisa bana, bar chart me dekho.</p><div id="revenueChart" style="margin-top:12px"></div><p id="revenueChartTotal" style="margin-top:10px;font-weight:700"></p></div>
+<div class="card" style="margin-top:14px"><h2 class="title">🔄 Shift Handover Report</h2><p style="font-size:13px;color:#64748b">Admin change karne se pehle ye summary dekho — is shift me kya hua.</p><button class="btn2" onclick="showHandover()" style="margin-top:10px">Show My Shift Summary</button><div id="handoverBox" style="margin-top:12px"></div></div>
+<div class="card" style="margin-top:14px"><h2 class="title">Report Summary</h2><p id="repText" style="line-height:1.7;font-size:14px"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn2" onclick="downloadCSV()">⬇️ Download Full Report (CSV)</button><button class="btn2" onclick="downloadTodayCSV()">⬇️ Download Today\'s Report</button><button class="btn2" onclick="downloadShiftReport()">🧾 Download My Shift Report</button></div><p id="shiftReportText" style="font-size:13px;color:#64748b;margin-top:10px"></p></div>
+</div>
+
+
+<!-- MONTHLY PASS -->
+<div id="monthly" class="section">
+<div class="flex">
+<div class="card"><h2 class="title">🎫 New Monthly Pass</h2>
+<label>Owner Name</label><input id="passOwner" placeholder="e.g. XYZ">
+<label>Vehicle Number Plate</label><input id="passPlate" placeholder="e.g. LEA-123">
+<label>Vehicle Type</label><select id="passType" onchange="updatePassPrice()"><option>Car</option><option>Bike</option><option>Truck</option><option>Bus</option><option>Electric Car</option></select>
+<label>Duration</label><select id="passMonths" onchange="updatePassPrice()"><option value="1">1 Month</option><option value="3">3 Months - 5% Off</option><option value="6">6 Months - 10% Off</option></select>
+<div id="passPriceBox" class="pass-price-box">Total: Rs. 3000</div>
+<button class="btn" onclick="addMonthlyPass()">Add Monthly Pass</button><div id="passMsg" class="alert"></div>
+
+</div>
+<div class="card"><h2 class="title">🎫 Active Monthly Passes</h2><div id="passesList"></div></div>
+</div>
+</div>
+
+<!-- BOOKINGS -->
+<div id="bookings" class="section">
+<div class="flex">
+<div class="card"><h2 class="title">📅 Book Slot in Advance</h2>
+<label>Owner Name</label><input id="bookOwner" placeholder="e.g. XYZ">
+<label>Vehicle Number Plate</label><input id="bookPlate" placeholder="e.g. LEA-123">
+<label>Vehicle Type</label><select id="bookType"><option>Car</option><option>Bike</option><option>Truck</option><option>Bus</option><option>Electric Car</option></select>
+<label>Date</label><input id="bookDate" type="date">
+<label>Time</label><input id="bookTime" type="time" value="10:00">
+<label>Slot</label><select id="bookSlot"></select>
+<button class="btn" onclick="addBooking()">Book Slot</button><div id="bookMsg" class="alert"></div>
+</div>
+<div class="card"><h2 class="title">📅 Upcoming Bookings</h2><div id="bookingsList"></div></div>
+</div>
+</div>
+
+<!-- SETTINGS -->
+<div id="settings" class="section">
+<div class="flex">
+<div class="card"><h2 class="title">⚙️ Settings - Change Password</h2>
+<label>Current Username</label><input id="settingsUser" readonly value="admin">
+<label>Current Password</label><input id="oldPass" type="password" placeholder="Enter current password">
+<label>New Password</label><input id="newPass" type="password" placeholder="Enter new password">
+<label>Confirm New Password</label><input id="confirmPass" type="password" placeholder="Enter confirm password">
+<button class="btn" onclick="changePassword()">Update Password</button>
+<div id="settingsMsg" class="alert"></div>
+</div>
+<div class="card"><h2 class="title">👤 Admin Profile</h2>
+<label>Current Admin</label><input id="adminCurrent" readonly value="admin">
+<label>New Admin Username</label><input id="newAdminUser" placeholder="Enter new admin username">
+<label>New Admin Password</label><input id="newAdminPass" type="password" placeholder="Enter new admin password">
+<label>Confirm New Admin Password</label><input id="newAdminConfirm" type="password" placeholder="Enter confirm password">
+<button class="btn" onclick="addNewAdmin()">Add New Admin</button>
+<div id="adminMsg" class="alert"></div>
+<label>All Admins</label><div id="adminList"></div><div id="delAdminBox" style="display:none;margin-top:12px;padding:12px;background:#fee2e2;border-radius:9px"><label>Enter your password to delete <b id="delAdminName"></b></label><input id="delAdminPass" type="password" placeholder="Enter your password" onkeydown="if(event.key==='Enter') confirmDeleteAdmin()"><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="margin-top:0;background:#dc2626" onclick="confirmDeleteAdmin()">Delete Admin</button><button class="btn3" onclick="cancelDeleteAdmin()">Cancel</button></div></div>
+<button class="btn2" style="margin-top:12px" onclick="doLogout()">🚪 Logout</button></div>
+</div>
+</div>
+
+</div>
+</div>
+<footer>Smart Parking Management System •  • </footer>
+</div>
+<div id="printArea" style="display:none"></div>
+<div id="qrReceiptOverlay" style="display:none"><div class="qr-receipt-card"><h2 style="text-align:center;margin:0 0 8px">🧾 Parking Receipt</h2><div id="qrReceiptContent"></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn" onclick="printQRReceipt()" style="margin-top:0">🖨️ Print Receipt</button><button class="btn3" onclick="closeQRReceipt()">Close</button></div><p style="font-size:12px;color:#64748b;text-align:center;margin-top:10px">QR scan karke khuli hui receipt hai — login ki zaroorat nahi.</p></div></div>
+<script src="script.js"></script>
+</body>
+</html>
